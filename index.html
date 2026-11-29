@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0e1a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CourtDiscipline" />
+  <title>CourtDiscipline — Tennista Agonista</title>
+  <link id="pwa-manifest-link" rel="manifest" href="manifest.json" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg-court: #070d0a;
+      --bg-panel: #0e1a14;
+      --bg-card: #13221a;
+      --bg-card-hover: #182c22;
+      --bg-input: #0a140f;
+      --border: #223b2e;
+      --border-strong: #2f5240;
+      --text-main: #f2f7f4;
+      --text-muted: #94ad9e;
+      --text-dim: #647d6f;
+      --lime: #ccff00;
+      --lime-soft: rgba(204, 255, 0, 0.12);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(34, 197, 94, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(204, 255, 0, 0.08), transparent 34%),
+        var(--bg-court);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(204, 255, 0, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 13, 10, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+
+    .brand-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 4px 8px 4px 2px;
+      border-radius: var(--radius-md);
+      text-align: left;
+    }
+
+    .brand-trigger:hover {
+      border-color: var(--border);
+      background: rgba(19, 34, 26, 0.65);
+    }
+
+    .brand-ball {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #eaff7a, var(--lime) 62%, #9ac200 100%);
+      color: #07110b;
+      font-weight: 900;
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(204, 255, 0, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-caret {
+      font-size: 0.72rem;
+      color: var(--lime);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Logo Dropdown Menu */
+    .logo-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 265px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72);
+      padding: 6px;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-card);
+      border-color: var(--border);
+    }
+
+    .dropdown-item.danger:hover {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-panel);
+    }
+
+    .hdr-btn.lock {
+      background: rgba(204, 255, 0, 0.14);
+      border-color: rgba(204, 255, 0, 0.45);
+      color: var(--lime);
+    }
+
+    .profile-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #dcfce7;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 14px 104px;
+    }
+
+    .notif-banner {
+      background: linear-gradient(135deg, rgba(204, 255, 0, 0.12), rgba(34, 197, 94, 0.12));
+      border: 1px solid rgba(204, 255, 0, 0.36);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .notif-banner-text strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--lime);
+    }
+
+    .notif-banner-text span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      backdrop-filter: blur(16px);
+      background: rgba(8, 15, 11, 0.94);
+      border-top: 1px solid var(--border-strong);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      padding: 7px 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tab-btn .tab-ico {
+      font-size: 1.05rem;
+      line-height: 1.05;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--lime);
+      border-color: rgba(204, 255, 0, 0.32);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-top: 3px;
+      color: var(--text-main);
+    }
+
+    .kpi-value.lime { color: var(--lime); }
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.amber { color: var(--amber); }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--lime));
+      transition: width 0.28s ease;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .badge.lime {
+      background: var(--lime-soft);
+      border-color: rgba(204, 255, 0, 0.35);
+      color: var(--lime);
+    }
+
+    .badge.green {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    .badge.red {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    /* Day Selector */
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-btn {
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .day-btn .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+
+    .day-btn.selected {
+      border-color: var(--lime);
+      background: rgba(204, 255, 0, 0.11);
+      color: var(--lime);
+    }
+
+    .day-btn.selected .dot {
+      background: var(--lime);
+    }
+
+    /* Routine Blocks */
+    .routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .routine-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .routine-item.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .routine-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 190px;
+      cursor: pointer;
+    }
+
+    .routine-emoji {
+      font-size: 1.25rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .check-box {
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: var(--bg-input);
+    }
+
+    .routine-item.done .check-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: #06120a;
+    }
+
+    .routine-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .routine-item.done .routine-title {
+      text-decoration: line-through;
+      color: #bbf7d0;
+    }
+
+    .routine-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .routine-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-inline-input {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 8px;
+    }
+
+    .extra-activity-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+    }
+
+    .mini-btn {
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-input);
+    }
+
+    .mini-btn.danger:hover {
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    /* Form Grids */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .btn-primary {
+      background: var(--lime);
+      color: #07110b;
+      border-color: var(--lime);
+      font-weight: 800;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      font-weight: 700;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-weight: 700;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+    }
+
+    /* Homework Items */
+    .hw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hw-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hw-item.completed {
+      border-color: rgba(34, 197, 94, 0.4);
+      opacity: 0.78;
+    }
+
+    .hw-subject {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--lime);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hw-desc {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin: 3px 0;
+    }
+
+    .hw-item.completed .hw-desc {
+      text-decoration: line-through;
+    }
+
+    .hw-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* History List */
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 8px;
+    }
+
+    /* Auth Screen */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-input);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-mode-btn {
+      padding: 9px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .auth-mode-btn.active {
+      background: var(--lime);
+      color: #07110b;
+    }
+
+    /* Modals & Lock In Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 5, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+
+    .lockin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(204, 255, 0, 0.14), transparent 45%),
+        #050a07;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .lockin-timer {
+      font-size: clamp(3.1rem, 13vw, 5.6rem);
+      font-weight: 950;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--lime);
+      text-align: center;
+      margin: 12px 0;
+      text-shadow: 0 0 28px rgba(204, 255, 0, 0.25);
+    }
+
+    .code-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #13281d;
+      color: var(--text-main);
+      border: 1px solid var(--lime);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    @media (max-width: 540px) {
+      .brand-sub {
+        max-width: 150px;
+      }
+      .card {
+        padding: 13px;
+      }
+      .tab-btn {
+        font-size: 0.68rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- AUTHENTICATION VIEW -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="brand-ball" style="width:44px;height:44px;font-size:1rem;">CD</div>
+        <div>
+          <h1 style="margin:0;font-size:1.35rem;font-weight:900;">CourtDiscipline</h1>
+          <div style="font-size:0.82rem;color:var(--text-muted);">Disciplina agonistica: routine, studio, sonno, campo &amp; Lock In</div>
+        </div>
+      </div>
+
+      <div class="auth-mode-switch">
+        <button id="mode-login-btn" class="auth-mode-btn active" type="button" onclick="setAuthMode('login')">Accedi</button>
+        <button id="mode-signup-btn" class="auth-mode-btn" type="button" onclick="setAuthMode('signup')">Registrati</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="login-identifier">Nickname o Email</label>
+          <input id="login-identifier" type="text" required autocomplete="username" placeholder="Es. AcePlayer o nome@email.it" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="field-label" for="login-password">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="Inserisci la password" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--text-muted);margin-bottom:16px;cursor:pointer;">
+          <input id="login-remember" type="checkbox" checked style="width:auto;" />
+          Mantieni sessione attiva su questo dispositivo
+        </label>
+        <button class="btn-primary" style="width:100%;" type="submit">Entra in Campo</button>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signup-form" class="hidden" onsubmit="handleSignup(event)">
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="signup-nickname">Nickname *</label>
+            <input id="signup-nickname" type="text" required placeholder="Es. TopSpin08" />
+          </div>
+          <div>
+            <label class="field-label" for="signup-fullname">Nome e Cognome *</label>
+            <input id="signup-fullname" type="text" required placeholder="Es. Luca Rossi" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="signup-birthdate">Data di Nascita *</label>
+            <input id="signup-birthdate" type="date" required />
+          </div>
+          <div>
+            <label class="field-label" for="signup-city">Città *</label>
+            <input id="signup-city" type="text" required placeholder="Es. Milano" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="signup-club">Circolo Tennis *</label>
+            <input id="signup-club" type="text" required placeholder="Es. TC Bonacossa" />
+          </div>
+          <div>
+            <label class="field-label" for="signup-school">Scuola *</label>
+            <input id="signup-school" type="text" required placeholder="Es. Liceo Scientifico / IB" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label" for="signup-email">Email *</label>
+            <input id="signup-email" type="email" required autocomplete="email" placeholder="giocatore@esempio.it" />
+          </div>
+          <div>
+            <label class="field-label" for="signup-password">Password (min. 6 car.) *</label>
+            <input id="signup-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Crea password" />
+          </div>
+        </div>
+
+        <button class="btn-primary" style="width:100%;" type="submit">Crea Profilo Agonista</button>
+      </form>
+
+      <div id="auth-error" class="badge red hidden" style="margin-top:12px;width:100%;justify-content:center;padding:8px;"></div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <button class="brand-trigger" type="button" onclick="toggleLogoMenu(event)" aria-expanded="false" aria-controls="logo-dropdown">
+          <div class="brand-ball">CD</div>
+          <div style="min-width:0;">
+            <div class="brand-title">
+              <span>CourtDiscipline</span>
+              <span class="brand-caret">▾</span>
+            </div>
+            <div id="hdr-player-sub" class="brand-sub">Giocatore • Circolo</div>
+          </div>
+        </button>
+
+        <div id="logo-dropdown" class="logo-dropdown hidden" onclick="event.stopPropagation()">
+          <button class="dropdown-item" type="button" onclick="closeLogoMenu(); openProfileModal();">
+            <span>👤 Dati Personali</span>
+            <span class="badge green">Profilo</span>
+          </button>
+          <button class="dropdown-item" type="button" onclick="closeLogoMenu(); openNotifModal();">
+            <span>🔔 Notifiche &amp; Orari</span>
+            <span class="badge">Alert</span>
+          </button>
+          <button class="dropdown-item" type="button" onclick="closeLogoMenu(); openGithubModal();">
+            <span>💻 Codici GitHub / PWA</span>
+            <span class="badge lime">File</span>
+          </button>
+          <button class="dropdown-item danger" type="button" onclick="closeLogoMenu(); logoutUser();">
+            <span>🚪 Esci (Log Out)</span>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <span id="hdr-ace-badge" class="badge lime">0 ACE</span>
+          <button id="hdr-profile-btn" class="profile-chip" type="button" onclick="openProfileModal()">@Nickname</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Notification Permission Prompt Banner -->
+      <div id="notif-permission-banner" class="notif-banner hidden">
+        <div class="notif-banner-text">
+          <strong>Attiva i promemoria automatici di CourtDiscipline</strong>
+          <span>Compiti il giorno prima (09:00 e 18:00), diario in campo e registrazione sonno.</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-primary" style="padding:8px 12px;font-size:0.8rem;" type="button" onclick="requestBrowserNotifications()">Attiva Notifiche</button>
+          <button class="mini-btn" type="button" onclick="dismissNotifBanner()">Più tardi</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: ROUTINE -->
+      <section id="tab-routine">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📋 Routine Giornaliera</h2>
+              <div id="routine-day-rule-label" class="card-subtitle">Seleziona un giorno della settimana</div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button class="mini-btn" type="button" onclick="resetSelectedDayTimes()">Orari Default</button>
+              <button class="mini-btn" type="button" onclick="resetSelectedDayRoutine()">Reset Spunte</button>
+            </div>
+          </div>
+
+          <div id="day-strip" class="day-strip"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Completamento</div>
+              <div id="routine-pct" class="kpi-value lime">0%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Mansioni Attive</div>
+              <div id="routine-count" class="kpi-value">0 / 0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Stato Giornata</div>
+              <div id="routine-status-kpi" class="kpi-value green" style="font-size:1.02rem;margin-top:6px;">IN CORSO</div>
+            </div>
+          </div>
+
+          <div class="progress-track" style="margin-bottom:14px;">
+            <div id="routine-progress-bar" class="progress-fill"></div>
+          </div>
+
+          <div id="routine-list" class="routine-list"></div>
+
+          <div id="routine-off-note" class="card-subtitle hidden" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--bg-card);border:1px dashed var(--border);"></div>
+
+          <!-- Add Extra Activity -->
+          <form class="extra-activity-box" onsubmit="addExtraRoutineActivity(event)">
+            <div class="card-title" style="font-size:0.9rem;margin-bottom:8px;">➕ Aggiungi Attività Extra al Giorno</div>
+            <div class="form-grid-3">
+              <div>
+                <label class="field-label" for="extra-emoji">Emoji</label>
+                <select id="extra-emoji">
+                  <option value="⚡">⚡ Focus</option>
+                  <option value="🎾">🎾 Tennis</option>
+                  <option value="🏋️">🏋️ Palestra</option>
+                  <option value="📖">📖 Studio</option>
+                  <option value="🥗">🥗 Pasto / Snack</option>
+                  <option value="🧊">🧊 Ghiaccio / Recovery</option>
+                  <option value="🎯">🎯 Tattica</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="extra-time">Orario</label>
+                <input id="extra-time" type="time" value="17:00" required />
+              </div>
+              <div>
+                <label class="field-label" for="extra-title">Nome Mansione</label>
+                <input id="extra-title" type="text" required placeholder="Es. Video analisi match" />
+              </div>
+            </div>
+            <button class="btn-secondary" style="margin-top:10px;" type="submit">+ Aggiungi Mansione</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: SCHOOL -->
+      <section id="tab-school" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📚 Nuovo Compito — Diario Scolastico</h2>
+              <div class="card-subtitle">Promemoria automatici il giorno prima della consegna alle 09:00 e alle 18:00</div>
+            </div>
+            <span id="hw-pending-badge" class="badge amber">0 da fare</span>
+          </div>
+
+          <form onsubmit="addHomework(event)">
+            <div class="form-grid-3" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label" for="hw-subject">Materia</label>
+                <select id="hw-subject" required></select>
+              </div>
+              <div>
+                <label class="field-label" for="hw-due-date">Data Consegna</label>
+                <input id="hw-due-date" type="date" required />
+              </div>
+              <div>
+                <label class="field-label" for="hw-priority">Priorità</label>
+                <select id="hw-priority">
+                  <option value="Alta">Alta</option>
+                  <option value="Media" selected>Media</option>
+                  <option value="Bassa">Bassa</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="field-label" for="hw-desc">Descrizione compito / argomento</label>
+              <input id="hw-desc" type="text" required placeholder="Es. Esercizi derivate pag. 142 n. 1-12 oppure essay..." />
+            </div>
+
+            <button class="btn-primary" type="submit">+ Aggiungi al Diario</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Compiti Assegnati</h3>
+            <div style="display:flex;gap:6px;">
+              <button id="hw-filter-all" class="mini-btn" style="border-color:var(--lime);color:var(--lime);" type="button" onclick="setHwFilter('all')">Tutti</button>
+              <button id="hw-filter-open" class="mini-btn" type="button" onclick="setHwFilter('open')">Da fare</button>
+              <button id="hw-filter-done" class="mini-btn" type="button" onclick="setHwFilter('done')">Svolti</button>
+            </div>
+          </div>
+          <div id="hw-list" class="hw-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SLEEP (DEDICATED) -->
+      <section id="tab-sleep" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🌙 Sezione Sonno &amp; Recupero</h2>
+              <div class="card-subtitle">Registra ora a letto, ora sveglia e calcolo automatico delle ore dormite</div>
+            </div>
+            <span id="sleep-calc-badge" class="badge lime">0h 00m</span>
+          </div>
+
+          <form onsubmit="saveSleepEntry(event)">
+            <div class="form-grid-3" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label" for="sleep-date">Giorno Risveglio</label>
+                <input id="sleep-date" type="date" required onchange="updateSleepPreview()" />
+              </div>
+              <div>
+                <label class="field-label" for="sleep-bedtime">Ora a Letto</label>
+                <input id="sleep-bedtime" type="time" required value="22:30" onchange="updateSleepPreview()" />
+              </div>
+              <div>
+                <label class="field-label" for="sleep-waketime">Ora Sveglia</label>
+                <input id="sleep-waketime" type="time" required value="06:45" onchange="updateSleepPreview()" />
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom:12px;">
+              <div>
+                <label class="field-label" for="sleep-quality">Qualità Sonno (1-5)</label>
+                <select id="sleep-quality">
+                  <option value="5">5 — Riposo rigenerante</option>
+                  <option value="4" selected>4 — Buono</option>
+                  <option value="3">3 — Nella media</option>
+                  <option value="2">2 — Leggero / interrotto</option>
+                  <option value="1">1 — Scarso</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="sleep-notes">Note recupero notturno</label>
+                <input id="sleep-notes" type="text" placeholder="Es. Gambe leggere, nessuna tensione" />
+              </div>
+            </div>
+
+            <button class="btn-primary" type="submit">Salva Registro Sonno</button>
+          </form>
+
+          <div style="margin-top:16px;">
+            <h3 class="card-title" style="font-size:0.92rem;margin-bottom:8px;">Storico Sonno</h3>
+            <div id="sleep-history"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COURT DIARY (DEDICATED) -->
+      <section id="tab-court" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🎾 Diario Giornaliero in Campo</h2>
+              <div class="card-subtitle">Scheda dedicata a sensazioni, colpi, tattica e focus in campo</div>
+            </div>
+            <span class="badge green">On-Court Log</span>
+          </div>
+
+          <form onsubmit="saveCourtEntry(event)">
+            <div class="form-grid-3" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label" for="court-date">Data Sessione</label>
+                <input id="court-date" type="date" required />
+              </div>
+              <div>
+                <label class="field-label" for="court-type">Tipo di Sessione</label>
+                <select id="court-type">
+                  <option value="Allenamento Tecnico/Tattico">Allenamento Tecnico / Tattico</option>
+                  <option value="Partita / Match Play">Partita / Match Play</option>
+                  <option value="Preparazione Atletica">Preparazione Atletica</option>
+                  <option value="Scarico / Mobilità">Scarico / Mobilità</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="court-focus-rating">Focus in Campo (1-10)</label>
+                <input id="court-focus-rating" type="number" min="1" max="10" value="8" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label" for="court-win">Cosa ha funzionato bene</label>
+                <textarea id="court-win" required placeholder="Es. Profondità del dritto, prima di servizio, reattività..."></textarea>
+              </div>
+              <div>
+                <label class="field-label" for="court-improve">Su cosa lavorare / correzione chiave</label>
+                <textarea id="court-improve" required placeholder="Es. Gestione palle corte, scioltezza sul rovescio..."></textarea>
+              </div>
+            </div>
+
+            <button class="btn-primary" type="submit">Salva Diario in Campo</button>
+          </form>
+
+          <div style="margin-top:16px;">
+            <h3 class="card-title" style="font-size:0.92rem;margin-bottom:8px;">Ultime Sessioni in Campo</h3>
+            <div id="court-history"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: LOCK IN ARENA -->
+      <section id="tab-lockin" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🔒 Arena LOCK IN</h2>
+              <div class="card-subtitle">Focus puro senza uscite dalla scheda: ogni uscita registra un'infrazione</div>
+            </div>
+            <button class="btn-primary" type="button" onclick="openLockInModal()">🔒 Avvia Lock In</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Punti ACE</div>
+              <div id="mental-aces" class="kpi-value lime">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Sessioni Completate</div>
+              <div id="mental-sessions" class="kpi-value green">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Infrazioni Totali</div>
+              <div id="mental-infractions" class="kpi-value amber">0</div>
+            </div>
+          </div>
+
+          <h3 class="card-title" style="font-size:0.92rem;margin-bottom:8px;">Registro Sessioni Lock In</h3>
+          <div id="lockin-history"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Navigazione principale">
+      <div class="bottom-nav-inner">
+        <button id="tab-btn-routine" class="tab-btn active" type="button" onclick="switchTab('routine')">
+          <span class="tab-ico">📋</span>
+          <span>Routine</span>
+        </button>
+        <button id="tab-btn-school" class="tab-btn" type="button" onclick="switchTab('school')">
+          <span class="tab-ico">📚</span>
+          <span>Scuola</span>
+        </button>
+        <button id="tab-btn-sleep" class="tab-btn" type="button" onclick="switchTab('sleep')">
+          <span class="tab-ico">🌙</span>
+          <span>Sonno</span>
+        </button>
+        <button id="tab-btn-court" class="tab-btn" type="button" onclick="switchTab('court')">
+          <span class="tab-ico">🎾</span>
+          <span>Campo</span>
+        </button>
+        <button id="tab-btn-lockin" class="tab-btn" type="button" onclick="switchTab('lockin')">
+          <span class="tab-ico">🔒</span>
+          <span>Lock In</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- LOCK IN FULLSCREEN OVERLAY -->
+  <div id="lockin-overlay" class="lockin-overlay hidden" role="dialog" aria-modal="true" aria-label="Modalità Lock In">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="badge lime">🔒 LOCK IN ATTIVO</span>
+        <span id="lockin-player-tag" class="badge green">@Giocatore</span>
+      </div>
+
+      <div style="text-align:center;margin-top:22px;">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;">Obiettivo in corso</div>
+        <h2 id="lockin-active-goal" style="margin:6px 0 12px;font-size:1.35rem;font-weight:900;">Studio &amp; Disciplina</h2>
+
+        <div id="lockin-timer-display" class="lockin-timer">25:00</div>
+
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+          <span id="lockin-infractions-badge" class="badge amber">Infrazioni: 0</span>
+          <span id="lockin-mode-badge" class="badge">Countdown</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width:460px;width:100%;margin:24px auto 0;display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-primary" style="width:100%;padding:13px;" type="button" onclick="completeLockInSession()">✓ Completa Punto &amp; Riscuoti ACE</button>
+      <button id="lockin-abort-btn" class="btn-danger" style="width:100%;" type="button" onclick="requestAbortLockIn()">Abbandona Sessione</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURE LOCK IN -->
+  <div id="lockin-setup-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'lockin-setup-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="card-header">
+        <h3 class="card-title">🔒 Avvia Sessione Lock In</h3>
+        <button class="mini-btn" type="button" onclick="closeModal('lockin-setup-modal')">✕</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="lockin-goal-preset">Focus / Obiettivo</label>
+        <select id="lockin-goal-preset" onchange="syncLockInCustomGoal()">
+          <option value="Compiti & Studio Scolastico">Compiti &amp; Studio Scolastico</option>
+          <option value="Allenamento & Visualizzazione Match">Allenamento &amp; Visualizzazione Match</option>
+          <option value="Mobilità, Stretching & Recupero">Mobilità, Stretching &amp; Recupero</option>
+          <option value="custom">Obiettivo personalizzato...</option>
+        </select>
+      </div>
+
+      <div id="lockin-custom-wrap" class="hidden" style="margin-bottom:10px;">
+        <label class="field-label" for="lockin-goal-custom">Scrivi il tuo obiettivo</label>
+        <input id="lockin-goal-custom" type="text" placeholder="Es. Ripasso Chimica + 30 min servizio" />
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="lockin-hw-link">Collega un compito da fare (opzionale)</label>
+        <select id="lockin-hw-link"></select>
+      </div>
+
+      <div class="form-grid-2" style="margin-bottom:14px;">
+        <div>
+          <label class="field-label" for="lockin-duration">Durata (minuti, 0 = cronometro)</label>
+          <select id="lockin-duration">
+            <option value="25" selected>25 minuti (Sprint Focus)</option>
+            <option value="45">45 minuti (Blocco Studio/Campo)</option>
+            <option value="60">60 minuti (Sessione Piena)</option>
+            <option value="90">90 minuti (Deep Work)</option>
+            <option value="0">Cronometro libero (conta su)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" style="display:flex;align-items:center;gap:6px;margin-top:24px;cursor:pointer;">
+            <input id="lockin-fullscreen-toggle" type="checkbox" checked style="width:auto;" />
+            Richiedi schermo intero
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="width:100%;" type="button" onclick="startLockInSession()">Inizia Lock In Ora</button>
+    </div>
+  </div>
+
+  <!-- MODAL: NOTIFICATIONS -->
+  <div id="notif-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'notif-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="card-header">
+        <h3 class="card-title">🔔 Centro Notifiche &amp; Promemoria</h3>
+        <button class="mini-btn" type="button" onclick="closeModal('notif-modal')">✕</button>
+      </div>
+
+      <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:700;font-size:0.9rem;">Permesso browser: <span id="notif-perm-status">controllo...</span></div>
+          <div class="card-subtitle">Compiti giorno prima alle 09:00 e alle 18:00, diario in campo e sonno</div>
+        </div>
+        <button class="btn-primary" style="padding:8px 12px;font-size:0.8rem;" type="button" onclick="requestBrowserNotifications()">Abilita Browser</button>
+      </div>
+
+      <div class="form-grid-3" style="margin-bottom:12px;">
+        <div>
+          <label class="field-label" for="notif-hw-morning">Compiti Mattina</label>
+          <input id="notif-hw-morning" type="time" value="09:00" />
+        </div>
+        <div>
+          <label class="field-label" for="notif-hw-evening">Compiti Sera</label>
+          <input id="notif-hw-evening" type="time" value="18:00" />
+        </div>
+        <div>
+          <label class="field-label" for="notif-daily-reminder">Diario Campo &amp; Sonno</label>
+          <input id="notif-daily-reminder" type="time" value="20:30" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn-secondary" type="button" onclick="saveNotifSettings()">Salva Orari</button>
+        <button class="mini-btn" type="button" onclick="runReminderEngine(true)">Controlla Promemoria Ora</button>
+      </div>
+
+      <h4 class="card-title" style="font-size:0.88rem;margin-bottom:8px;">Log Avvisi Recenti</h4>
+      <div id="notif-log-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GITHUB & PWA FILES -->
+  <div id="github-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'github-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="card-header">
+        <h3 class="card-title">💻 Codici GitHub Pages &amp; PWA</h3>
+        <button class="mini-btn" type="button" onclick="closeModal('github-modal')">✕</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button id="pwa-install-trigger" class="btn-primary" type="button" onclick="triggerInstallPrompt()">Installa su Dispositivo</button>
+        <button class="btn-secondary" type="button" onclick="downloadGeneratedIcon(192)">Scarica icon-192.png</button>
+        <button class="btn-secondary" type="button" onclick="downloadGeneratedIcon(512)">Scarica icon-512.png</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:14px;">
+        <img id="preview-icon-192" alt="Icona 192x192" style="width:64px;height:64px;border-radius:14px;border:1px solid var(--border-strong);" />
+        <img id="preview-icon-512" alt="Icona 512x512" style="width:64px;height:64px;border-radius:14px;border:1px solid var(--border-strong);" />
+        <div style="font-size:0.8rem;color:var(--text-muted);">
+          Salva <strong>index.html</strong>, <strong>manifest.json</strong>, <strong>sw.js</strong>, <strong>icon-192.png</strong> e <strong>icon-512.png</strong> nella cartella principale del tuo repository GitHub e attiva <em>Settings → Pages</em>.
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.86rem;">manifest.json</strong>
+          <button class="mini-btn" type="button" onclick="copyText('manifest-code-preview', 'manifest.json')">Copia</button>
+        </div>
+        <div id="manifest-code-preview" class="code-box"></div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.86rem;">sw.js</strong>
+          <button class="mini-btn" type="button" onclick="copyText('sw-code-preview', 'sw.js')">Copia</button>
+        </div>
+        <div id="sw-code-preview" class="code-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PLAYER PROFILE -->
+  <div id="profile-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'profile-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="card-header">
+        <h3 class="card-title">👤 Dati Personali Giocatore</h3>
+        <button class="mini-btn" type="button" onclick="closeModal('profile-modal')">✕</button>
+      </div>
+
+      <div id="profile-summary-line" class="badge green" style="margin-bottom:12px;"></div>
+
+      <form onsubmit="saveProfileChanges(event)">
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="prof-nickname">Nickname</label>
+            <input id="prof-nickname" type="text" required />
+          </div>
+          <div>
+            <label class="field-label" for="prof-fullname">Nome e Cognome</label>
+            <input id="prof-fullname" type="text" required />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="prof-birthdate">Data di Nascita</label>
+            <input id="prof-birthdate" type="date" required />
+          </div>
+          <div>
+            <label class="field-label" for="prof-city">Città</label>
+            <input id="prof-city" type="text" required />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label" for="prof-club">Circolo Tennis</label>
+            <input id="prof-club" type="text" required />
+          </div>
+          <div>
+            <label class="field-label" for="prof-school">Scuola</label>
+            <input id="prof-school" type="text" required />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary" type="submit">Salva Dati</button>
+          <button class="btn-danger" type="button" onclick="logoutUser()">Esci (Log Out)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      USERS: 'cd_users_v1',
+      SESSION: 'cd_session_v1'
+    };
+
+    const DAYS = [
+      { idx: 1, short: 'Lun', name: 'Lunedì' },
+      { idx: 2, short: 'Mar', name: 'Martedì' },
+      { idx: 3, short: 'Mer', name: 'Mercoledì' },
+      { idx: 4, short: 'Gio', name: 'Giovedì' },
+      { idx: 5, short: 'Ven', name: 'Venerdì' },
+      { idx: 6, short: 'Sab', name: 'Sabato' },
+      { idx: 0, short: 'Dom', name: 'Domenica' }
+    ];
+
+    const BASE_ROUTINE_BLOCKS = [
+      { id: 'sveglia', emoji: '⏰', title: 'Sveglia & Idratazione', area: 'Mattina', defaultTime: '06:30', sundayTime: '08:30' },
+      { id: 'colazione', emoji: '🥣', title: 'Colazione Agonista', area: 'Mattina', defaultTime: '07:00', sundayTime: '09:00' },
+      { id: 'scuola_am', emoji: '🏫', title: 'SCUOLA (Mattina)', area: 'Scuola', defaultTime: '08:00', sundayTime: '08:00', kind: 'school_am' },
+      { id: 'pranzo', emoji: '🍝', title: 'Pranzo & Ricarica', area: 'Pomeriggio', defaultTime: '13:00', sundayTime: '13:30' },
+      { id: 'scuola_pm', emoji: '📘', title: 'SCUOLA (Pomeriggio)', area: 'Scuola', defaultTime: '14:30', sundayTime: '14:30', kind: 'school_pm' },
+      { id: 'compiti', emoji: '✍️', title: 'Compiti & Studio', area: 'Studio', defaultTime: '16:00', sundayTime: '16:30' },
+      { id: 'allenamento', emoji: '🎾', title: 'ALLENAMENTO (Campo / Atletico)', area: 'Tennis', defaultTime: '17:30', sundayTime: '17:30', kind: 'training' },
+      { id: 'stretching', emoji: '🧘', title: 'MOBILITÀ e STRETCHING', area: 'Recupero', defaultTime: '19:15', sundayTime: '19:15', kind: 'stretching' },
+      { id: 'cena_diario', emoji: '📝', title: 'Cena & Diario in Campo', area: 'Sera', defaultTime: '20:15', sundayTime: '20:30' },
+      { id: 'sonno_prep', emoji: '🌙', title: 'Preparazione Sonno', area: 'Sonno', defaultTime: '22:00', sundayTime: '22:30' }
+    ];
+
+    const SCHOOL_SUBJECTS = [
+      'ITALIANO',
+      'STORIA',
+      'THINKING SKILLS',
+      'INGLESE',
+      'MATEMATICA',
+      'FISICA',
+      'CHIMICA',
+      'BIOLOGIA',
+      'DESIGN',
+      'ENGINEERING',
+      'ARTE'
+    ];
+
+    const MANIFEST_OBJ = {
+      name: 'CourtDiscipline',
+      short_name: 'CourtDiscipline',
+      start_url: './index.html',
+      scope: './',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#070d0a',
+      theme_color: '#0e1a14',
+      icons: [
+        { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+        { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+      ]
+    };
+
+    const SW_CODE = `const CACHE_NAME = 'courtdiscipline-cache-v1';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((resp) => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
+        return resp;
+      }).catch(() => caches.match('./index.html'));
+    })
+  );
+});
+`;
+
+    let currentUser = null;
+    let userData = null;
+    let selectedDayIdx = new Date().getDay();
+    let hwFilter = 'all';
+    let deferredInstallPrompt = null;
+    let generatedIcons = { 192: '', 512: '' };
+
+    let lockInState = {
+      active: false,
+      goal: '',
+      linkedHwId: '',
+      durationSec: 1500,
+      elapsedSec: 0,
+      infractions: 0,
+      confirmAbortArmed: false,
+      startedAt: 0,
+      intervalId: null
+    };
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function yesterdayISO() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysISO(isoDate, deltaDays) {
+      const parts = isoDate.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg, duration = 2800) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+
+    async function sha256(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    function createDefaultPlayerData() {
+      return {
+        routineByDay: {},
+        customTimesByDay: {},
+        extraActivitiesByDay: {},
+        dayOverrides: {},
+        homeworks: [],
+        sleepLogs: [],
+        courtLogs: [],
+        lockInLogs: [],
+        aces: 0,
+        notifSettings: {
+          hwMorning: '09:00',
+          hwEvening: '18:00',
+          dailyReminder: '20:30',
+          bannerDismissed: false,
+          sentKeys: []
+        },
+        notifHistory: []
+      };
+    }
+
+    function playerDataKey(userId) {
+      return `cd_data_${userId}`;
+    }
+
+    function loadPlayerData(userId) {
+      const base = createDefaultPlayerData();
+      try {
+        const raw = JSON.parse(localStorage.getItem(playerDataKey(userId)) || 'null');
+        if (!raw) return base;
+        return {
+          ...base,
+          ...raw,
+          routineByDay: raw.routineByDay || {},
+          customTimesByDay: raw.customTimesByDay || {},
+          extraActivitiesByDay: raw.extraActivitiesByDay || {},
+          dayOverrides: raw.dayOverrides || {},
+          homeworks: Array.isArray(raw.homeworks) ? raw.homeworks : [],
+          sleepLogs: Array.isArray(raw.sleepLogs) ? raw.sleepLogs : [],
+          courtLogs: Array.isArray(raw.courtLogs) ? raw.courtLogs : [],
+          lockInLogs: Array.isArray(raw.lockInLogs) ? raw.lockInLogs : [],
+          aces: Number(raw.aces || 0),
+          notifSettings: { ...base.notifSettings, ...(raw.notifSettings || {}) },
+          notifHistory: Array.isArray(raw.notifHistory) ? raw.notifHistory : []
+        };
+      } catch {
+        return base;
+      }
+    }
+
+    function persistPlayerData() {
+      if (!currentUser || !userData) return;
+      localStorage.setItem(playerDataKey(currentUser.id), JSON.stringify(userData));
+    }
+
+    /* LOGO DROPDOWN MENU */
+    function toggleLogoMenu(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('logo-dropdown');
+      const willOpen = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden', !willOpen);
+      e.currentTarget.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    function closeLogoMenu() {
+      const dd = document.getElementById('logo-dropdown');
+      if (dd) dd.classList.add('hidden');
+      const trig = document.querySelector('.brand-trigger');
+      if (trig) trig.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', () => {
+      closeLogoMenu();
+    });
+
+    /* PWA ICONS & SERVICE WORKER */
+    function renderCourtIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0c2418');
+      grad.addColorStop(1, '#050c08');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      const pad = Math.round(size * 0.08);
+      ctx.strokeStyle = 'rgba(204, 255, 0, 0.25)';
+      ctx.lineWidth = Math.max(2, Math.round(size * 0.014));
+      ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+      ctx.beginPath();
+      ctx.moveTo(pad, size / 2);
+      ctx.lineTo(size - pad, size / 2);
+      ctx.stroke();
+
+      const ballR = Math.round(size * 0.26);
+      const cx = size * 0.56;
+      const cy = size * 0.46;
+
+      const ballGrad = ctx.createRadialGradient(
+        cx - ballR * 0.35,
+        cy - ballR * 0.35,
+        ballR * 0.1,
+        cx,
+        cy,
+        ballR
+      );
+      ballGrad.addColorStop(0, '#eeff8a');
+      ballGrad.addColorStop(0.65, '#ccff00');
+      ballGrad.addColorStop(1, '#8fb800');
+
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ballR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(2.5, Math.round(size * 0.022));
+      ctx.beginPath();
+      ctx.arc(cx - ballR * 0.65, cy, ballR * 0.78, -0.75, 0.75);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + ballR * 0.65, cy, ballR * 0.78, Math.PI - 0.75, Math.PI + 0.75);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f2f7f4';
+      ctx.font = `900 ${Math.round(size * 0.14)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('CD', pad + Math.round(size * 0.03), size - pad - Math.round(size * 0.02));
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initPwaAssets() {
+      generatedIcons[192] = renderCourtIconDataUrl(192);
+      generatedIcons[512] = renderCourtIconDataUrl(512);
+
+      const appleLink = document.getElementById('apple-icon-link');
+      if (appleLink) appleLink.href = generatedIcons[192];
+
+      const p192 = document.getElementById('preview-icon-192');
+      const p512 = document.getElementById('preview-icon-512');
+      if (p192) p192.src = generatedIcons[192];
+      if (p512) p512.src = generatedIcons[512];
+
+      document.getElementById('manifest-code-preview').textContent = JSON.stringify(MANIFEST_OBJ, null, 2);
+      document.getElementById('sw-code-preview').textContent = SW_CODE;
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showToast('App pronta per essere installata su questo dispositivo!');
+      });
+    }
+
+    function downloadGeneratedIcon(size) {
+      const url = generatedIcons[size] || renderCourtIconDataUrl(size);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `icon-${size}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`Download icon-${size}.png avviato`);
+    }
+
+    async function triggerInstallPrompt() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('CourtDiscipline installata!');
+        }
+        return;
+      }
+      showToast('Su Chrome mobile: menu ⋮ → Installa app (richiede link HTTPS GitHub Pages)', 3600);
+    }
+
+    function copyText(elementId, label) {
+      const text = document.getElementById(elementId).textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} copiato negli appunti`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copiato`);
+      } catch {
+        showToast('Seleziona e copia manualmente il codice');
+      }
+      ta.remove();
+    }
+
+    /* AUTHENTICATION */
+    function setAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('mode-login-btn').classList.toggle('active', isLogin);
+      document.getElementById('mode-signup-btn').classList.toggle('active', !isLogin);
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+      hideAuthError();
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      hideAuthError();
+
+      const nickname = document.getElementById('signup-nickname').value.trim();
+      const fullName = document.getElementById('signup-fullname').value.trim();
+      const birthDate = document.getElementById('signup-birthdate').value;
+      const city = document.getElementById('signup-city').value.trim();
+      const club = document.getElementById('signup-club').value.trim();
+      const school = document.getElementById('signup-school').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+
+      if (!nickname || !fullName || !birthDate || !city || !club || !school || !email || password.length < 6) {
+        showAuthError('Compila tutti i campi obbligatori (password di almeno 6 caratteri).');
+        return;
+      }
+
+      const users = getUsers();
+      const nickTaken = users.some((u) => u.nickname.toLowerCase() === nickname.toLowerCase());
+      const emailTaken = users.some((u) => u.email.toLowerCase() === email);
+      if (nickTaken) {
+        showAuthError('Questo Nickname è già in uso.');
+        return;
+      }
+      if (emailTaken) {
+        showAuthError('Questa Email è già registrata.');
+        return;
+      }
+
+      const passwordHash = await sha256(password);
+      const newUser = {
+        id: 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        nickname,
+        fullName,
+        birthDate,
+        city,
+        club,
+        school,
+        email,
+        passwordHash,
+        createdAt: new Date().toISOString()
+      };
+
+      users.push(newUser);
+      saveUsers(users);
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ userId: newUser.id }));
+      activateUserSession(newUser);
+      showToast(`Benvenuto in campo, @${newUser.nickname}!`);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      hideAuthError();
+
+      const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const remember = document.getElementById('login-remember').checked;
+
+      const users = getUsers();
+      const found = users.find(
+        (u) => u.nickname.toLowerCase() === identifier || u.email.toLowerCase() === identifier
+      );
+
+      if (!found) {
+        showAuthError('Account non trovato. Controlla Nickname o Email oppure registrati.');
+        return;
+      }
+
+      const passwordHash = await sha256(password);
+      if (passwordHash !== found.passwordHash) {
+        showAuthError('Password errata.');
+        return;
+      }
+
+      if (remember) {
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ userId: found.id }));
+      } else {
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ userId: found.id }));
+      }
+
+      activateUserSession(found);
+      showToast(`Bentornato, @${found.nickname}!`);
+    }
+
+    function logoutUser() {
+      closeModal('profile-modal');
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      currentUser = null;
+      userData = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      setAuthMode('login');
+      showToast('Sessione chiusa');
+    }
+
+    function calcAge(birthDateStr) {
+      if (!birthDateStr) return null;
+      const parts = birthDateStr.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      const now = new Date();
+      let age = now.getFullYear() - parts[0];
+      const mDiff = now.getMonth() - (parts[1] - 1);
+      if (mDiff < 0 || (mDiff === 0 && now.getDate() < parts[2])) age--;
+      return age >= 0 ? age : null;
+    }
+
+    function activateUserSession(user) {
+      currentUser = user;
+      userData = loadPlayerData(user.id);
+      selectedDayIdx = new Date().getDay();
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      updateHeaderPlayerInfo();
+      initSchoolForm();
+      initWellnessDates();
+      renderDayStrip();
+      renderRoutine();
+      renderHomeworks();
+      renderSleepHistory();
+      renderCourtHistory();
+      renderMentalArena();
+      updateNotifBannerVisibility();
+      runReminderEngine(false);
+    }
+
+    function updateHeaderPlayerInfo() {
+      if (!currentUser || !userData) return;
+      document.getElementById('hdr-profile-btn').textContent = `@${currentUser.nickname}`;
+      document.getElementById('hdr-player-sub').textContent = `${currentUser.fullName} • ${currentUser.club} (${currentUser.city})`;
+      document.getElementById('hdr-ace-badge').textContent = `${userData.aces} ACE`;
+      document.getElementById('lockin-player-tag').textContent = `@${currentUser.nickname}`;
+    }
+
+    function openProfileModal() {
+      if (!currentUser) return;
+      const age = calcAge(currentUser.birthDate);
+      document.getElementById('profile-summary-line').textContent =
+        `@${currentUser.nickname}${age !== null ? ` • ${age} anni` : ''} • Scuola: ${currentUser.school}`;
+      document.getElementById('prof-nickname').value = currentUser.nickname || '';
+      document.getElementById('prof-fullname').value = currentUser.fullName || '';
+      document.getElementById('prof-birthdate').value = currentUser.birthDate || '';
+      document.getElementById('prof-city').value = currentUser.city || '';
+      document.getElementById('prof-club').value = currentUser.club || '';
+      document.getElementById('prof-school').value = currentUser.school || '';
+      openModal('profile-modal');
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const nickname = document.getElementById('prof-nickname').value.trim();
+      const fullName = document.getElementById('prof-fullname').value.trim();
+      const birthDate = document.getElementById('prof-birthdate').value;
+      const city = document.getElementById('prof-city').value.trim();
+      const club = document.getElementById('prof-club').value.trim();
+      const school = document.getElementById('prof-school').value.trim();
+
+      if (!nickname || !fullName || !birthDate || !city || !club || !school) {
+        showToast('Compila tutti i campi del profilo');
+        return;
+      }
+
+      const users = getUsers();
+      const conflict = users.some(
+        (u) => u.id !== currentUser.id && u.nickname.toLowerCase() === nickname.toLowerCase()
+      );
+      if (conflict) {
+        showToast('Nickname già utilizzato da un altro profilo');
+        return;
+      }
+
+      currentUser = { ...currentUser, nickname, fullName, birthDate, city, club, school };
+      const idx = users.findIndex((u) => u.id === currentUser.id);
+      if (idx !== -1) {
+        users[idx] = currentUser;
+        saveUsers(users);
+      }
+
+      updateHeaderPlayerInfo();
+      closeModal('profile-modal');
+      showToast('Dati personali aggiornati');
+    }
+
+    /* NAVIGATION & MODALS */
+    function switchTab(tabName) {
+      ['routine', 'school', 'sleep', 'court', 'lockin'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    /* ROUTINE LOGIC */
+    function getBlockTimeForDay(block, dayIdx) {
+      const customDay = (userData && userData.customTimesByDay && userData.customTimesByDay[dayIdx]) || {};
+      if (customDay[block.id]) return customDay[block.id];
+      if (dayIdx === 0 && block.sundayTime) return block.sundayTime;
+      return block.defaultTime;
+    }
+
+    function updateRoutineBlockTime(blockId, newTime) {
+      if (!userData || !newTime) return;
+      userData.customTimesByDay = userData.customTimesByDay || {};
+      userData.customTimesByDay[selectedDayIdx] = userData.customTimesByDay[selectedDayIdx] || {};
+      userData.customTimesByDay[selectedDayIdx][blockId] = newTime;
+      persistPlayerData();
+      showToast(`Orario aggiornato alle ${newTime}`);
+    }
+
+    function resetSelectedDayTimes() {
+      if (!userData) return;
+      if (userData.customTimesByDay && userData.customTimesByDay[selectedDayIdx]) {
+        delete userData.customTimesByDay[selectedDayIdx];
+        persistPlayerData();
+        renderRoutine();
+        showToast('Orari del giorno ripristinati');
+      }
+    }
+
+    function addExtraRoutineActivity(e) {
+      e.preventDefault();
+      if (!userData) return;
+      const emoji = document.getElementById('extra-emoji').value || '⚡';
+      const time = document.getElementById('extra-time').value || '17:00';
+      const title = document.getElementById('extra-title').value.trim();
+      if (!title) return;
+
+      userData.extraActivitiesByDay = userData.extraActivitiesByDay || {};
+      userData.extraActivitiesByDay[selectedDayIdx] = userData.extraActivitiesByDay[selectedDayIdx] || [];
+      userData.extraActivitiesByDay[selectedDayIdx].push({
+        id: 'ext_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        emoji,
+        time,
+        title,
+        area: 'Extra'
+      });
+
+      document.getElementById('extra-title').value = '';
+      persistPlayerData();
+      renderRoutine();
+      showToast('Attività extra aggiunta');
+    }
+
+    function deleteExtraRoutineActivity(extraId) {
+      if (!userData) return;
+      const list = (userData.extraActivitiesByDay && userData.extraActivitiesByDay[selectedDayIdx]) || [];
+      userData.extraActivitiesByDay[selectedDayIdx] = list.filter((item) => item.id !== extraId);
+      persistPlayerData();
+      renderRoutine();
+      showToast('Attività extra rimossa');
+    }
+
+    function getDayConfig(dayIdx) {
+      const overrides = (userData && userData.dayOverrides && userData.dayOverrides[dayIdx]) || {};
+
+      if (dayIdx >= 1 && dayIdx <= 3) {
+        return {
+          modeLabel: 'Routine Completa (Lun–Mer)',
+          inactiveKinds: [],
+          canToggleTraining: false,
+          note: ''
+        };
+      }
+
+      if (dayIdx === 4) {
+        const trainingForced = Boolean(overrides.forceTraining);
+        return {
+          modeLabel: trainingForced ? 'Giovedì (Allenamento Attivato)' : 'Giovedì Scarico (No Allenamento & Stretching)',
+          inactiveKinds: trainingForced ? [] : ['training', 'stretching'],
+          canToggleTraining: true,
+          note: trainingForced
+            ? 'Allenamento e stretching attivati manualmente per questo giovedì.'
+            : 'Giovedì di scarico: ALLENAMENTO e MOBILITÀ e STRETCHING esclusi dal calcolo del 100%.'
+        };
+      }
+
+      if (dayIdx === 5) {
+        return {
+          modeLabel: 'Venerdì Mezza Giornata (Solo Scuola Mattina)',
+          inactiveKinds: ['school_pm'],
+          canToggleTraining: false,
+          note: 'Venerdì senza scuola pomeridiana: SCUOLA (Pomeriggio) rimossa dal totale giornaliero.'
+        };
+      }
+
+      if (dayIdx === 6) {
+        const restWeekend = Boolean(overrides.restDay);
+        return {
+          modeLabel: restWeekend ? 'Sabato Riposo Attivato' : 'Sabato Weekend (No Scuola)',
+          inactiveKinds: restWeekend ? ['school_am', 'school_pm', 'training', 'stretching'] : ['school_am', 'school_pm'],
+          canToggleTraining: true,
+          note: 'Sabato senza scuola; allenamento e stretching attivi salvo riposo.'
+        };
+      }
+
+      const sundayTraining = Boolean(overrides.forceTraining);
+      return {
+        modeLabel: sundayTraining ? 'Domenica (Allenamento Attivato)' : 'Domenica DAY OFF (Sveglia Relax & Riposo)',
+        inactiveKinds: sundayTraining
+          ? ['school_am', 'school_pm']
+          : ['school_am', 'school_pm', 'training', 'stretching'],
+        canToggleTraining: true,
+        note: sundayTraining
+          ? 'Allenamento domenicale attivato manualmente.'
+          : 'Domenica Day Off: sveglia più rilassata rispetto al lunedì, senza scuola, allenamento o stretching.'
+      };
+    }
+
+    function renderDayStrip() {
+      const strip = document.getElementById('day-strip');
+      strip.innerHTML = DAYS.map((d) => {
+        const activeClass = d.idx === selectedDayIdx ? 'selected' : '';
+        return `
+          <button class="day-btn ${activeClass}" type="button" onclick="selectDay(${d.idx})">
+            <span>${d.short}</span>
+            <span class="dot"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(dayIdx) {
+      selectedDayIdx = dayIdx;
+      renderDayStrip();
+      renderRoutine();
+    }
+
+    function toggleDaySpecialMode(dayIdx) {
+      if (!userData) return;
+      userData.dayOverrides = userData.dayOverrides || {};
+      const cur = userData.dayOverrides[dayIdx] || {};
+      if (dayIdx === 4 || dayIdx === 0) {
+        cur.forceTraining = !cur.forceTraining;
+      } else if (dayIdx === 6) {
+        cur.restDay = !cur.restDay;
+      }
+      userData.dayOverrides[dayIdx] = cur;
+      persistPlayerData();
+      renderRoutine();
+    }
+
+    function renderRoutine() {
+      if (!userData) return;
+      const dayObj = DAYS.find((d) => d.idx === selectedDayIdx) || DAYS[0];
+      const cfg = getDayConfig(selectedDayIdx);
+      const checkedMap = userData.routineByDay[selectedDayIdx] || {};
+
+      document.getElementById('routine-day-rule-label').textContent = `${dayObj.name} • ${cfg.modeLabel}`;
+
+      const activeBase = BASE_ROUTINE_BLOCKS
+        .filter((b) => !cfg.inactiveKinds.includes(b.kind))
+        .map((b) => ({
+          ...b,
+          time: getBlockTimeForDay(b, selectedDayIdx),
+          isExtra: false
+        }));
+
+      const extras = ((userData.extraActivitiesByDay && userData.extraActivitiesByDay[selectedDayIdx]) || [])
+        .map((ex) => ({ ...ex, isExtra: true }));
+
+      const allBlocks = [...activeBase, ...extras].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const completedCount = allBlocks.filter((b) => Boolean(checkedMap[b.id])).length;
+      const totalCount = allBlocks.length;
+      const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 100;
+
+      document.getElementById('routine-pct').textContent = `${pct}%`;
+      document.getElementById('routine-count').textContent = `${completedCount} / ${totalCount}`;
+      document.getElementById('routine-progress-bar').style.width = `${pct}%`;
+
+      const statusEl = document.getElementById('routine-status-kpi');
+      if (pct === 100) {
+        statusEl.textContent = 'GAME! 100%';
+        statusEl.className = 'kpi-value lime';
+      } else {
+        statusEl.textContent = 'IN CORSO';
+        statusEl.className = 'kpi-value green';
+      }
+
+      const listEl = document.getElementById('routine-list');
+      listEl.innerHTML = allBlocks.map((block) => {
+        const isDone = Boolean(checkedMap[block.id]);
+        return `
+          <div class="routine-item ${isDone ? 'done' : ''}">
+            <div class="routine-left" onclick="toggleRoutineBlock('${block.id}')">
+              <div class="check-box">${isDone ? '✓' : ''}</div>
+              <span class="routine-emoji">${escapeHtml(block.emoji || '⚡')}</span>
+              <div>
+                <div class="routine-title">${escapeHtml(block.title)}</div>
+                <div class="routine-meta">${escapeHtml(block.area)}${block.isExtra ? ' • Extra' : ''}</div>
+              </div>
+            </div>
+            <div class="routine-right">
+              <input
+                class="time-inline-input"
+                type="time"
+                aria-label="Orario ${escapeHtml(block.title)}"
+                value="${escapeHtml(block.time || '08:00')}"
+                onchange="updateRoutineBlockTime('${block.id}', this.value)"
+              />
+              ${block.isExtra ? `<button class="mini-btn danger" type="button" onclick="deleteExtraRoutineActivity('${block.id}')">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const noteEl = document.getElementById('routine-off-note');
+      if (cfg.note || cfg.canToggleTraining) {
+        noteEl.classList.remove('hidden');
+        const toggleLabel = selectedDayIdx === 6
+          ? (userData.dayOverrides[6] && userData.dayOverrides[6].restDay ? 'Riattiva Sabato Standard' : 'Imposta Sabato Riposo')
+          : (cfg.inactiveKinds.includes('training') ? 'Attiva Allenamento Oggi' : 'Rimetti Giorno OFF');
+        noteEl.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span>${escapeHtml(cfg.note)}</span>
+            ${cfg.canToggleTraining ? `<button class="mini-btn" type="button" onclick="toggleDaySpecialMode(${selectedDayIdx})">${toggleLabel}</button>` : ''}
+          </div>
+        `;
+      } else {
+        noteEl.classList.add('hidden');
+      }
+    }
+
+    function toggleRoutineBlock(blockId) {
+      if (!userData) return;
+      userData.routineByDay[selectedDayIdx] = userData.routineByDay[selectedDayIdx] || {};
+      userData.routineByDay[selectedDayIdx][blockId] = !userData.routineByDay[selectedDayIdx][blockId];
+      persistPlayerData();
+      renderRoutine();
+    }
+
+    function resetSelectedDayRoutine() {
+      if (!userData) return;
+      userData.routineByDay[selectedDayIdx] = {};
+      persistPlayerData();
+      renderRoutine();
+      showToast('Spunte del giorno azzerate');
+    }
+
+    /* SCHOOL HOMEWORK */
+    function initSchoolForm() {
+      const sel = document.getElementById('hw-subject');
+      sel.innerHTML = SCHOOL_SUBJECTS.map((subj) => `<option value="${subj}">${subj}</option>`).join('');
+      const dueInput = document.getElementById('hw-due-date');
+      if (!dueInput.value) {
+        dueInput.value = addDaysISO(todayISO(), 1);
+      }
+    }
+
+    function addHomework(e) {
+      e.preventDefault();
+      if (!userData) return;
+
+      const subject = document.getElementById('hw-subject').value;
+      const dueDate = document.getElementById('hw-due-date').value;
+      const priority = document.getElementById('hw-priority').value;
+      const desc = document.getElementById('hw-desc').value.trim();
+
+      if (!subject || !dueDate || !desc) return;
+
+      userData.homeworks.unshift({
+        id: 'hw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subject,
+        dueDate,
+        priority,
+        desc,
+        completed: false,
+        createdAt: new Date().toISOString()
+      });
+
+      document.getElementById('hw-desc').value = '';
+      persistPlayerData();
+      renderHomeworks();
+      showToast(`Compito di ${subject} aggiunto`);
+    }
+
+    function setHwFilter(mode) {
+      hwFilter = mode;
+      ['all', 'open', 'done'].forEach((m) => {
+        const btn = document.getElementById(`hw-filter-${m}`);
+        const active = m === mode;
+        btn.style.borderColor = active ? 'var(--lime)' : 'var(--border)';
+        btn.style.color = active ? 'var(--lime)' : 'var(--text-main)';
+      });
+      renderHomeworks();
+    }
+
+    function toggleHomeworkDone(id) {
+      if (!userData) return;
+      const item = userData.homeworks.find((h) => h.id === id);
+      if (!item) return;
+      item.completed = !item.completed;
+      persistPlayerData();
+      renderHomeworks();
+    }
+
+    function deleteHomework(id) {
+      if (!userData) return;
+      userData.homeworks = userData.homeworks.filter((h) => h.id !== id);
+      persistPlayerData();
+      renderHomeworks();
+      showToast('Compito eliminato');
+    }
+
+    function renderHomeworks() {
+      if (!userData) return;
+      const openCount = userData.homeworks.filter((h) => !h.completed).length;
+      document.getElementById('hw-pending-badge').textContent = `${openCount} da fare`;
+
+      const filtered = userData.homeworks.filter((h) => {
+        if (hwFilter === 'open') return !h.completed;
+        if (hwFilter === 'done') return h.completed;
+        return true;
+      });
+
+      const listEl = document.getElementById('hw-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card-subtitle" style="text-align:center;padding:16px;">Nessun compito in questa vista.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((h) => {
+        const prioClass = h.priority === 'Alta' ? 'red' : h.priority === 'Media' ? 'amber' : 'green';
+        return `
+          <div class="hw-item ${h.completed ? 'completed' : ''}">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <span class="hw-subject">${escapeHtml(h.subject)}</span>
+                <span class="badge ${prioClass}">${escapeHtml(h.priority)}</span>
+                <span class="badge">Consegna: ${escapeHtml(h.dueDate)}</span>
+              </div>
+              <div class="hw-desc">${escapeHtml(h.desc)}</div>
+            </div>
+            <div class="hw-actions">
+              <button class="mini-btn" type="button" onclick="toggleHomeworkDone('${h.id}')">${h.completed ? 'Riapri' : 'Fatto'}</button>
+              <button class="mini-btn danger" type="button" onclick="deleteHomework('${h.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* SLEEP SECTION */
+    function initWellnessDates() {
+      const t = todayISO();
+      if (!document.getElementById('sleep-date').value) document.getElementById('sleep-date').value = t;
+      if (!document.getElementById('court-date').value) document.getElementById('court-date').value = t;
+      updateSleepPreview();
+    }
+
+    function computeSleepMinutes(bedtime, waketime) {
+      if (!bedtime || !waketime) return 0;
+      const [bh, bm] = bedtime.split(':').map(Number);
+      const [wh, wm] = waketime.split(':').map(Number);
+      let start = bh * 60 + bm;
+      let end = wh * 60 + wm;
+      if (end <= start) end += 24 * 60;
+      return Math.max(0, end - start);
+    }
+
+    function formatMinutesDuration(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}h ${String(m).padStart(2, '0')}m`;
+    }
+
+    function updateSleepPreview() {
+      const bed = document.getElementById('sleep-bedtime').value;
+      const wake = document.getElementById('sleep-waketime').value;
+      const mins = computeSleepMinutes(bed, wake);
+      document.getElementById('sleep-calc-badge').textContent = formatMinutesDuration(mins);
+    }
+
+    function saveSleepEntry(e) {
+      e.preventDefault();
+      if (!userData) return;
+
+      const date = document.getElementById('sleep-date').value;
+      const bedtime = document.getElementById('sleep-bedtime').value;
+      const waketime = document.getElementById('sleep-waketime').value;
+      const quality = Number(document.getElementById('sleep-quality').value);
+      const notes = document.getElementById('sleep-notes').value.trim();
+      const totalMinutes = computeSleepMinutes(bedtime, waketime);
+
+      userData.sleepLogs.unshift({
+        id: 'slp_' + Date.now(),
+        date,
+        bedtime,
+        waketime,
+        totalMinutes,
+        quality,
+        notes
+      });
+
+      document.getElementById('sleep-notes').value = '';
+      persistPlayerData();
+      renderSleepHistory();
+      showToast(`Sonno salvato: ${formatMinutesDuration(totalMinutes)}`);
+    }
+
+    function renderSleepHistory() {
+      if (!userData) return;
+      const sleepEl = document.getElementById('sleep-history');
+      if (!userData.sleepLogs.length) {
+        sleepEl.innerHTML = `<div class="card-subtitle">Nessuna registrazione sonno ancora inserita.</div>`;
+        return;
+      }
+      sleepEl.innerHTML = userData.sleepLogs.slice(0, 10).map((s) => `
+        <div class="history-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${escapeHtml(s.date)} • ${formatMinutesDuration(s.totalMinutes)}</strong>
+            <span class="badge lime">Letto ${escapeHtml(s.bedtime)} → Sveglia ${escapeHtml(s.waketime)}</span>
+          </div>
+          <div class="card-subtitle" style="margin-top:4px;">Qualità: ${s.quality}/5${s.notes ? ` • ${escapeHtml(s.notes)}` : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ON-COURT DIARY SECTION */
+    function saveCourtEntry(e) {
+      e.preventDefault();
+      if (!userData) return;
+
+      const date = document.getElementById('court-date').value;
+      const type = document.getElementById('court-type').value;
+      const focusRating = Number(document.getElementById('court-focus-rating').value);
+      const win = document.getElementById('court-win').value.trim();
+      const improve = document.getElementById('court-improve').value.trim();
+
+      userData.courtLogs.unshift({
+        id: 'crt_' + Date.now(),
+        date,
+        type,
+        focusRating,
+        win,
+        improve
+      });
+
+      document.getElementById('court-win').value = '';
+      document.getElementById('court-improve').value = '';
+      persistPlayerData();
+      renderCourtHistory();
+      showToast('Diario in campo salvato');
+    }
+
+    function renderCourtHistory() {
+      if (!userData) return;
+      const courtEl = document.getElementById('court-history');
+      if (!userData.courtLogs.length) {
+        courtEl.innerHTML = `<div class="card-subtitle">Nessuna sessione registrata nel diario in campo.</div>`;
+        return;
+      }
+      courtEl.innerHTML = userData.courtLogs.slice(0, 10).map((c) => `
+        <div class="history-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${escapeHtml(c.date)} • ${escapeHtml(c.type)}</strong>
+            <span class="badge green">Focus: ${c.focusRating}/10</span>
+          </div>
+          <div style="font-size:0.84rem;margin-top:6px;"><strong>Bene:</strong> ${escapeHtml(c.win)}</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);margin-top:3px;"><strong>Da migliorare:</strong> ${escapeHtml(c.improve)}</div>
+        </div>
+      `).join('');
+    }
+
+    /* LOCK IN SYSTEM */
+    function openLockInModal() {
+      if (!userData) return;
+      const sel = document.getElementById('lockin-hw-link');
+      const openHws = userData.homeworks.filter((h) => !h.completed);
+      sel.innerHTML = `<option value="">Nessun compito collegato</option>` + openHws.map((h) =>
+        `<option value="${h.id}">[${escapeHtml(h.subject)}] ${escapeHtml(h.desc)} (entro ${escapeHtml(h.dueDate)})</option>`
+      ).join('');
+      syncLockInCustomGoal();
+      openModal('lockin-setup-modal');
+    }
+
+    function syncLockInCustomGoal() {
+      const preset = document.getElementById('lockin-goal-preset').value;
+      document.getElementById('lockin-custom-wrap').classList.toggle('hidden', preset !== 'custom');
+    }
+
+    function startLockInSession() {
+      const preset = document.getElementById('lockin-goal-preset').value;
+      const custom = document.getElementById('lockin-goal-custom').value.trim();
+      const linkedHwId = document.getElementById('lockin-hw-link').value;
+      const mins = Number(document.getElementById('lockin-duration').value);
+      const wantFullscreen = document.getElementById('lockin-fullscreen-toggle').checked;
+
+      let goal = preset === 'custom' ? (custom || 'Focus Agonistico') : preset;
+      if (linkedHwId && userData) {
+        const hw = userData.homeworks.find((h) => h.id === linkedHwId);
+        if (hw) goal = `${goal} — ${hw.subject}: ${hw.desc}`;
+      }
+
+      lockInState = {
+        active: true,
+        goal,
+        linkedHwId,
+        durationSec: mins * 60,
+        elapsedSec: 0,
+        infractions: 0,
+        confirmAbortArmed: false,
+        startedAt: Date.now(),
+        intervalId: null
+      };
+
+      closeModal('lockin-setup-modal');
+      document.getElementById('lockin-overlay').classList.remove('hidden');
+      document.getElementById('lockin-active-goal').textContent = goal;
+      document.getElementById('lockin-mode-badge').textContent = mins > 0 ? `Countdown ${mins}m` : 'Cronometro Libero';
+      document.getElementById('lockin-abort-btn').textContent = 'Abbandona Sessione';
+
+      if (wantFullscreen && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      updateLockInUI();
+      clearInterval(lockInState.intervalId);
+      lockInState.intervalId = setInterval(() => {
+        if (!lockInState.active) return;
+        lockInState.elapsedSec += 1;
+        if (lockInState.durationSec > 0 && lockInState.elapsedSec >= lockInState.durationSec) {
+          completeLockInSession(true);
+          return;
+        }
+        updateLockInUI();
+      }, 1000);
+    }
+
+    function updateLockInUI() {
+      let displaySec = lockInState.elapsedSec;
+      if (lockInState.durationSec > 0) {
+        displaySec = Math.max(0, lockInState.durationSec - lockInState.elapsedSec);
+      }
+      const mm = String(Math.floor(displaySec / 60)).padStart(2, '0');
+      const ss = String(displaySec % 60).padStart(2, '0');
+      document.getElementById('lockin-timer-display').textContent = `${mm}:${ss}`;
+      document.getElementById('lockin-infractions-badge').textContent = `Infrazioni: ${lockInState.infractions}`;
+    }
+
+    function handleVisibilityInfraction() {
+      if (!lockInState.active) return;
+      if (document.hidden) {
+        lockInState.infractions += 1;
+        lockInState.confirmAbortArmed = false;
+        updateLockInUI();
+      } else {
+        showToast(`Infrazione #${lockInState.infractions} rilevata: resta in Lock In!`, 3200);
+      }
+    }
+
+    function requestAbortLockIn() {
+      if (!lockInState.confirmAbortArmed) {
+        lockInState.confirmAbortArmed = true;
+        document.getElementById('lockin-abort-btn').textContent = 'Conferma: Abbandona Ora (Perdi Bonus ACE)';
+        showToast('Tocca ancora per abbandonare la sessione', 2400);
+        return;
+      }
+      finishLockIn(false, false);
+    }
+
+    function completeLockInSession(autoFinished = false) {
+      finishLockIn(true, autoFinished);
+    }
+
+    function finishLockIn(completed, autoFinished) {
+      if (!lockInState.active) return;
+      clearInterval(lockInState.intervalId);
+      lockInState.active = false;
+
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      document.getElementById('lockin-overlay').classList.add('hidden');
+
+      let earnedAces = 0;
+      if (completed) {
+        earnedAces = lockInState.infractions === 0 ? 2 : 1;
+        userData.aces = Number(userData.aces || 0) + earnedAces;
+
+        if (lockInState.linkedHwId) {
+          const hw = userData.homeworks.find((h) => h.id === lockInState.linkedHwId);
+          if (hw && !hw.completed) {
+            hw.completed = true;
+            renderHomeworks();
+          }
+        }
+      }
+
+      userData.lockInLogs.unshift({
+        id: 'lki_' + Date.now(),
+        date: todayISO(),
+        goal: lockInState.goal,
+        durationSec: lockInState.elapsedSec,
+        infractions: lockInState.infractions,
+        completed,
+        earnedAces
+      });
+
+      persistPlayerData();
+      updateHeaderPlayerInfo();
+      renderMentalArena();
+
+      if (completed) {
+        showToast(
+          autoFinished
+            ? `Tempo scaduto! Sessione completata: +${earnedAces} ACE`
+            : `Lock In completato! +${earnedAces} ACE`,
+          3400
+        );
+      } else {
+        showToast('Sessione Lock In interrotta');
+      }
+    }
+
+    function renderMentalArena() {
+      if (!userData) return;
+      const totalSessions = userData.lockInLogs.filter((l) => l.completed).length;
+      const totalInfractions = userData.lockInLogs.reduce((acc, l) => acc + Number(l.infractions || 0), 0);
+
+      document.getElementById('mental-aces').textContent = String(userData.aces || 0);
+      document.getElementById('mental-sessions').textContent = String(totalSessions);
+      document.getElementById('mental-infractions').textContent = String(totalInfractions);
+
+      const listEl = document.getElementById('lockin-history');
+      if (!userData.lockInLogs.length) {
+        listEl.innerHTML = `<div class="card-subtitle">Nessuna sessione Lock In registrata finora.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = userData.lockInLogs.slice(0, 10).map((l) => {
+        const mins = Math.max(1, Math.round((l.durationSec || 0) / 60));
+        return `
+          <div class="history-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>${escapeHtml(l.goal)}</strong>
+              <span class="badge ${l.completed ? 'lime' : 'red'}">${l.completed ? `+${l.earnedAces} ACE` : 'Interrotta'}</span>
+            </div>
+            <div class="card-subtitle" style="margin-top:4px;">${escapeHtml(l.date)} • ${mins} min • Infrazioni: ${l.infractions}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* NOTIFICATIONS ENGINE */
+    function openNotifModal() {
+      if (!userData) return;
+      const s = userData.notifSettings;
+      document.getElementById('notif-hw-morning').value = s.hwMorning || '09:00';
+      document.getElementById('notif-hw-evening').value = s.hwEvening || '18:00';
+      document.getElementById('notif-daily-reminder').value = s.dailyReminder || '20:30';
+      refreshNotifStatusText();
+      renderNotifHistory();
+      openModal('notif-modal');
+    }
+
+    function refreshNotifStatusText() {
+      const el = document.getElementById('notif-perm-status');
+      if (!('Notification' in window)) {
+        el.textContent = 'Non supportate dal browser';
+        return;
+      }
+      el.textContent = Notification.permission === 'granted'
+        ? 'Attive'
+        : Notification.permission === 'denied'
+          ? 'Bloccate (controlla impostazioni sito)'
+          : 'Da attivare';
+    }
+
+    function updateNotifBannerVisibility() {
+      const banner = document.getElementById('notif-permission-banner');
+      if (!userData || !('Notification' in window)) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const alreadyGranted = Notification.permission === 'granted';
+      const dismissed = Boolean(userData.notifSettings && userData.notifSettings.bannerDismissed);
+      banner.classList.toggle('hidden', alreadyGranted || dismissed);
+    }
+
+    function dismissNotifBanner() {
+      if (!userData) return;
+      userData.notifSettings.bannerDismissed = true;
+      persistPlayerData();
+      updateNotifBannerVisibility();
+    }
+
+    async function requestBrowserNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Notifiche di sistema non supportate su questo dispositivo');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      refreshNotifStatusText();
+      updateNotifBannerVisibility();
+      if (perm === 'granted') {
+        showToast('Notifiche browser attivate!');
+        dispatchAlert('CourtDiscipline', 'Notifiche attive: riceverai i promemoria di compiti, sonno e campo.', 'perm_ok', true);
+      } else {
+        showToast('Permesso notifiche non concesso');
+      }
+    }
+
+    function saveNotifSettings() {
+      if (!userData) return;
+      userData.notifSettings.hwMorning = document.getElementById('notif-hw-morning').value || '09:00';
+      userData.notifSettings.hwEvening = document.getElementById('notif-hw-evening').value || '18:00';
+      userData.notifSettings.dailyReminder = document.getElementById('notif-daily-reminder').value || '20:30';
+      persistPlayerData();
+      showToast('Orari promemoria salvati');
+    }
+
+    function currentHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function dispatchAlert(title, body, uniqueKey, force = false) {
+      if (!userData) return;
+      userData.notifSettings.sentKeys = userData.notifSettings.sentKeys || [];
+      if (!force && userData.notifSettings.sentKeys.includes(uniqueKey)) return;
+
+      if (!force) {
+        userData.notifSettings.sentKeys.push(uniqueKey);
+        if (userData.notifSettings.sentKeys.length > 200) {
+          userData.notifSettings.sentKeys = userData.notifSettings.sentKeys.slice(-120);
+        }
+      }
+
+      userData.notifHistory.unshift({
+        id: 'ntf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        time: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+        date: todayISO(),
+        title,
+        body
+      });
+      userData.notifHistory = userData.notifHistory.slice(0, 30);
+      persistPlayerData();
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body, icon: generatedIcons[192] || 'icon-192.png' });
+        } catch {
+          showToast(`${title}: ${body}`, 3600);
+        }
+      } else {
+        showToast(`${title}: ${body}`, 3600);
+      }
+
+      const modalOpen = !document.getElementById('notif-modal').classList.contains('hidden');
+      if (modalOpen) renderNotifHistory();
+    }
+
+    function runReminderEngine(manualCheck = false) {
+      if (!userData || !currentUser) return;
+
+      const t = todayISO();
+      const tomorrow = addDaysISO(t, 1);
+      const hhmm = currentHHMM();
+      const s = userData.notifSettings;
+
+      const tomorrowPendingHws = userData.homeworks.filter((h) => !h.completed && h.dueDate === tomorrow);
+
+      const shouldCheckMorning = manualCheck || hhmm >= (s.hwMorning || '09:00');
+      const shouldCheckEvening = manualCheck || hhmm >= (s.hwEvening || '18:00');
+      const shouldCheckDaily = manualCheck || hhmm >= (s.dailyReminder || '20:30');
+
+      if (shouldCheckMorning && tomorrowPendingHws.length > 0) {
+        const subjects = [...new Set(tomorrowPendingHws.map((h) => h.subject))].join(', ');
+        dispatchAlert(
+          'Promemoria Compiti (Mattina)',
+          `Domani consegni ${tomorrowPendingHws.length} compito/i (${subjects}).`,
+          `hw_am_${t}`,
+          manualCheck
+        );
+      }
+
+      if (shouldCheckEvening && tomorrowPendingHws.length > 0) {
+        dispatchAlert(
+          'Promemoria Compiti (18:00)',
+          `Hai ancora ${tomorrowPendingHws.length} compito/i in scadenza domani da completare!`,
+          `hw_pm_${t}`,
+          manualCheck
+        );
+      }
+
+      const hasCourtToday = userData.courtLogs.some((c) => c.date === t);
+      const hasSleepToday = userData.sleepLogs.some((sl) => sl.date === t || sl.date === yesterdayISO());
+
+      if (shouldCheckDaily && !hasCourtToday) {
+        dispatchAlert(
+          'Diario Giornaliero in Campo',
+          `Ciao @${currentUser.nickname}, non dimenticare di compilare il diario in campo di oggi.`,
+          `court_${t}`,
+          manualCheck
+        );
+      }
+
+      if (shouldCheckDaily && !hasSleepToday) {
+        dispatchAlert(
+          'Registro Sonno',
+          `Ricordati di registrare ora a letto, ora sveglia e ore totali di sonno.`,
+          `sleep_${t}`,
+          manualCheck
+        );
+      }
+
+      if (manualCheck && tomorrowPendingHws.length === 0 && hasCourtToday && hasSleepToday) {
+        showToast('Tutto aggiornato: nessun promemoria in sospeso!');
+      }
+    }
+
+    function renderNotifHistory() {
+      const list = document.getElementById('notif-log-list');
+      if (!userData || !userData.notifHistory.length) {
+        list.innerHTML = `<div class="card-subtitle">Nessuna notifica registrata ancora.</div>`;
+        return;
+      }
+      list.innerHTML = userData.notifHistory.slice(0, 10).map((n) => `
+        <div class="history-item">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <strong>${escapeHtml(n.title)}</strong>
+            <span class="badge">${escapeHtml(n.date)} ${escapeHtml(n.time)}</span>
+          </div>
+          <div class="card-subtitle" style="margin-top:4px;">${escapeHtml(n.body)}</div>
+        </div>
+      `).join('');
+    }
+
+    function openGithubModal() {
+      openModal('github-modal');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityInfraction);
+
+    (function boot() {
+      initPwaAssets();
+
+      const rawSession = sessionStorage.getItem(STORAGE_KEYS.SESSION) || localStorage.getItem(STORAGE_KEYS.SESSION);
+      if (rawSession) {
+        try {
+          const parsed = JSON.parse(rawSession);
+          const users = getUsers();
+          const matched = users.find((u) => u.id === parsed.userId);
+          if (matched) {
+            activateUserSession(matched);
+          }
+        } catch {
+          // ignore malformed session
+        }
+      }
+
+      setInterval(() => {
+        if (currentUser && userData) {
+          runReminderEngine(false);
+        }
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>
